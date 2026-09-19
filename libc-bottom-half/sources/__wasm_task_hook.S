@@ -11,15 +11,22 @@
 // The goal is to be pretty modest since this is part of every module.
 #define HOOK_STACK_SIZE 1024
 
+// The wasm core type of a pointer.
+#ifdef __wasm64__
+#define PTR i64
+#else
+#define PTR i32
+#endif
+
 .text
 
 .globl       __wasm_set_stack_pointer
-.functype    __wasm_set_stack_pointer (i32) -> ()
+.functype    __wasm_set_stack_pointer (PTR) -> ()
 .globl       __wasm_get_stack_pointer
-.functype    __wasm_get_stack_pointer () -> (i32)
-.functype    __wasilibc_task_hook (i32, i32, i32) -> (i32)
+.functype    __wasm_get_stack_pointer () -> (PTR)
+.functype    __wasilibc_task_hook (i32, PTR, PTR) -> (PTR)
 
-.globaltype  __memory_base, i32, immutable
+.globaltype  __memory_base, PTR, immutable
 
 // Hook point for component model task lifecycle events which is invoked by
 // `wit-component`'s componentization process.
@@ -42,7 +49,7 @@
 .type  __wasm_task_hook,@function
 __wasm_task_hook:
   .functype  __wasm_task_hook (i32) -> ()
-  .local i32
+  .local PTR
 
   // prep arguments to `__wasilibc_task_hook`, notably:
   //
@@ -53,11 +60,11 @@ __wasm_task_hook:
   call __wasm_get_stack_pointer
 
   // setup a temporary stack
-  i32.const hook_stack@MBREL
+  PTR.const hook_stack@MBREL
   global.get __memory_base
-  i32.add
-  i32.const HOOK_STACK_SIZE
-  i32.add
+  PTR.add
+  PTR.const HOOK_STACK_SIZE
+  PTR.add
   local.tee 1
   call __wasm_set_stack_pointer
 

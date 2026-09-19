@@ -18,6 +18,13 @@
 #include <wasi/version.h>
 #include <wasi/wasip3_tls.h>
 
+/* The wasm core type of a pointer, for inline asm directives. */
+#ifdef __wasm64__
+#define WASI_PTR_TYPE "i64"
+#else
+#define WASI_PTR_TYPE "i32"
+#endif
+
 DECLARE_WEAK_LOCK(__thread_list_lock);
 
 #ifndef __wasilibc_unmodified_upstream
@@ -47,12 +54,12 @@ static inline unsigned char *get_stack_pointer() {
   unsigned char *sp;
 #ifdef __wasm_libcall_thread_context__
   __asm__(
-      ".functype   __wasm_get_stack_pointer () -> (i32)\n"
+      ".functype   __wasm_get_stack_pointer () -> (" WASI_PTR_TYPE ")\n"
       "call __wasm_get_stack_pointer\n"
       "local.set %0\n"
       : "=r"(sp));
 #else
-  __asm__(".globaltype __stack_pointer, i32\n"
+  __asm__(".globaltype __stack_pointer, " WASI_PTR_TYPE "\n"
           "global.get __stack_pointer\n"
           "local.set %0\n"
           : "=r"(sp));
@@ -424,7 +431,7 @@ static void task_tls_free(void) {
 
 static void *init_stack_pointer(void) {
   void *ret;
-  __asm__(".globaltype __init_stack_pointer, i32, immutable\n"
+  __asm__(".globaltype __init_stack_pointer, " WASI_PTR_TYPE ", immutable\n"
           "global.get __init_stack_pointer\n"
           "local.set %0\n"
           : "=r"(ret));

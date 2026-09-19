@@ -12,6 +12,13 @@
 
 #ifdef __wasm_libcall_thread_context__
 
+/* The wasm core type of a pointer, for inline asm directives. */
+#ifdef __wasm64__
+#define WASI_PTR_TYPE "i64"
+#else
+#define WASI_PTR_TYPE "i32"
+#endif
+
 // Rounds `value` up to a multiple of `align`, which must be a power of two.
 static inline uintptr_t align_up(uintptr_t value, size_t align) {
   return (value + (align - 1)) & -(uintptr_t)align;
@@ -69,7 +76,7 @@ static inline void *__wasilibc_tls_main_thread_base(void) {
     return (void *)info->main_thread_tls_base;
   void *ret;
   __asm__(
-      ".globaltype __init_tls_base, i32\n"
+      ".globaltype __init_tls_base, " WASI_PTR_TYPE "\n"
       "global.get __init_tls_base\n"
       "local.set %0\n"
       : "=r"(ret));

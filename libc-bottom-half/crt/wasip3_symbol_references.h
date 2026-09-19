@@ -44,25 +44,25 @@ struct __wasilibc_library_tls_info __wasm_library_tls_info = {
 __asm__(
 ".globl      __wasm_get_stack_pointer\n"
 ".type       __wasm_get_stack_pointer,@function\n"
-".functype __wasm_get_stack_pointer () -> (i32)\n"
+".functype __wasm_get_stack_pointer () -> (" WASI_PTR_TYPE ")\n"
 ".import_module __wasm_get_stack_pointer, \"env\"\n"
 ".import_name __wasm_get_stack_pointer, \"__wasm_get_stack_pointer\"\n"
 
 ".globl      __wasm_set_stack_pointer\n"
 ".type       __wasm_set_stack_pointer,@function\n"
-".functype __wasm_set_stack_pointer (i32) -> ()\n"
+".functype __wasm_set_stack_pointer (" WASI_PTR_TYPE ") -> ()\n"
 ".import_module __wasm_set_stack_pointer, \"env\"\n"
 ".import_name __wasm_set_stack_pointer, \"__wasm_set_stack_pointer\"\n"
 
 ".globl      __wasm_get_tls_base\n"
 ".type       __wasm_get_tls_base,@function\n"
-".functype __wasm_get_tls_base () -> (i32)\n"
+".functype __wasm_get_tls_base () -> (" WASI_PTR_TYPE ")\n"
 ".import_module __wasm_get_tls_base, \"env\"\n"
 ".import_name __wasm_get_tls_base, \"__wasm_get_tls_base\"\n"
 
 ".globl      __wasm_set_tls_base\n"
 ".type       __wasm_set_tls_base,@function\n"
-".functype __wasm_set_tls_base (i32) -> ()\n"
+".functype __wasm_set_tls_base (" WASI_PTR_TYPE ") -> ()\n"
 ".import_module __wasm_set_tls_base, \"env\"\n"
 ".import_name __wasm_set_tls_base, \"__wasm_set_tls_base\"\n"
 
