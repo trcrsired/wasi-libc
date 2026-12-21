@@ -11,6 +11,10 @@ endforeach()
 if(ENABLE_MEMTAG)
   target_compile_definitions(dlmalloc-shared PRIVATE __wasilibc_dlmalloc_enable_memtag)
   target_compile_definitions(dlmalloc-static PRIVATE __wasilibc_dlmalloc_enable_memtag)
+  # The memtag builtins lower to instructions guarded by the memory-tagging
+  # target feature, so enable it when compiling the memtag-enabled allocator.
+  target_compile_options(dlmalloc-shared PRIVATE -mmemory-tagging)
+  target_compile_options(dlmalloc-static PRIVATE -mmemory-tagging)
   if(MEMTAG_NOVERBOSE)
     target_compile_definitions(dlmalloc-shared PRIVATE __wasilibc_dlmalloc_memtag_noverbose)
     target_compile_definitions(dlmalloc-static PRIVATE __wasilibc_dlmalloc_memtag_noverbose)
